@@ -14,7 +14,7 @@ class OTP:
     Base class for OTP handlers.
 
     The Base32 secret and its decoded length are validated at construction.
-    Constructing an OTP with an accepted secret shorter than 128 bits logs a warning.
+    Constructing an OTP with a secret shorter than 128 bits logs a warning.
     Subclasses can override ``min_secret_length_bits`` to adjust the minimum decoded secret length.
     """
 
