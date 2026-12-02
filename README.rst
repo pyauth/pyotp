@@ -66,13 +66,13 @@ Time-based OTPs
 
     import pyotp
 
-    totp = pyotp.TOTP('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ')
+    totp = pyotp.TOTP('base32secret23456723456723456723')
     totp.now()  # Current OTP; changes with the clock.
 
     # A fixed Unix timestamp makes these example outputs reproducible.
-    totp.at(1234567890) # => '005924'
-    totp.verify('005924', for_time=1234567890) # => True
-    totp.verify('005924', for_time=1234567920) # => False
+    totp.at(1234567890) # => '756795'
+    totp.verify('756795', for_time=1234567890) # => True
+    totp.verify('756795', for_time=1234567920) # => False
 
 Preventing replay attacks
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -125,14 +125,14 @@ Counter-based OTPs
 
     import pyotp
     
-    hotp = pyotp.HOTP('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ')
-    hotp.at(0) # => '755224'
-    hotp.at(1) # => '287082'
-    hotp.at(1401) # => '210900'
+    hotp = pyotp.HOTP('base32secret23456723456723456723')
+    hotp.at(0) # => '023812'
+    hotp.at(1) # => '219284'
+    hotp.at(1401) # => '375068'
 
     # OTP verified with a counter
-    hotp.verify('210900', counter=1401) # => True
-    hotp.verify('210900', counter=1402) # => False
+    hotp.verify('375068', counter=1401) # => True
+    hotp.verify('375068', counter=1402) # => False
 
 Generating a Secret Key
 ~~~~~~~~~~~~~~~~~~~~~~~
