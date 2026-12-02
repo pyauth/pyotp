@@ -3,7 +3,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import logging
 from typing import Any, ClassVar
+
+logger = logging.getLogger(__name__)
 
 
 class OTP:
@@ -11,10 +14,11 @@ class OTP:
     Base class for OTP handlers.
 
     The Base32 secret and its decoded length are validated at construction.
+    Constructing an OTP with a secret shorter than 128 bits logs a warning.
     Subclasses can override ``min_secret_length_bits`` to adjust the minimum decoded secret length.
     """
 
-    min_secret_length_bits: ClassVar[int] = 112
+    min_secret_length_bits: ClassVar[int] = 80
 
     def __init__(
         self,
@@ -31,11 +35,15 @@ class OTP:
         self.digest = digest
         if digest in [hashlib.md5, hashlib.shake_128]:
             raise ValueError("selected digest function must generate digest size greater than or equals to 18 bytes")
-        self.secret = s
         self.name = name or "Secret"
         self.issuer = issuer
-        # Validate the Base32 encoding and decoded key length before use.
-        self.byte_secret()
+        self._set_secret(s)
+
+    def _set_secret(self, secret: str) -> None:
+        self.secret = secret
+        length_bits = len(self.byte_secret()) * 8
+        if length_bits < 128:
+            logger.warning("Loaded a %d-bit OTP secret. Use a secret of at least 128 bits.", length_bits)
 
     def generate_otp(self, input: int) -> str:
         """
@@ -59,11 +67,7 @@ class OTP:
         return str_code[-self.digits :]
 
     def byte_secret(self) -> bytes:
-        """Decode the secret and enforce ``min_secret_length_bits`` (112 bits by default).
-
-        See NIST SP 800-63B-4, sections 3.1.4.1 and 3.1.4.2:
-        https://pages.nist.gov/800-63-4/sp800-63b.html
-        """
+        """Decode the secret and enforce ``min_secret_length_bits`` (80 bits by default)."""
         secret = self.secret
         missing_padding = len(secret) % 8
         if missing_padding != 0:
