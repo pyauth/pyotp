@@ -91,15 +91,14 @@ class OTPConfigurationTest(unittest.TestCase):
                 with self.assertLogs("pyotp", level="WARNING"):
                     self.assertEqual(len(otp_type(otp.secret).byte_secret()), 15)
 
-    def test_warns_when_loading_replacement_secrets(self):
+    def test_decodes_reassigned_secret_on_use(self):
         otp = pyotp.TOTP("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
-        for raw in (b"1234567890", b"0987654321"):
-            otp.secret = base64.b32encode(raw).decode("ascii")
-            with self.assertLogs("pyotp", level="WARNING") as captured:
-                code = otp.at(0)
-            self.assertEqual(len(captured.records), 1)
-            with self.assertNoLogs("pyotp", level="WARNING"):
-                self.assertTrue(otp.verify(code, for_time=0))
+        with self.assertNoLogs("pyotp", level="WARNING"):
+            otp.secret = "wrn3pqx5uqxqvnqr"
+            self.assertTrue(otp.verify("102705", for_time=1297553958))
+        otp.secret = "SOME_SECRET"
+        with self.assertRaises(ValueError):
+            otp.at(0)
 
     def test_lower_minimum_seed_length_preserves_base32_validation(self):
         class CustomOTP(pyotp.OTP):

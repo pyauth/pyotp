@@ -14,12 +14,11 @@ class OTP:
     Base class for OTP handlers.
 
     The Base32 secret and its decoded length are validated at construction.
-    Loading a secret shorter than 128 bits logs a warning.
+    Constructing an OTP with an accepted secret shorter than 128 bits logs a warning.
     Subclasses can override ``min_secret_length_bits`` to adjust the minimum decoded secret length.
     """
 
     min_secret_length_bits: ClassVar[int] = 80
-    _warn_on_next_decode: bool = True
 
     def __init__(
         self,
@@ -36,16 +35,15 @@ class OTP:
         self.digest = digest
         if digest in [hashlib.md5, hashlib.shake_128]:
             raise ValueError("selected digest function must generate digest size greater than or equals to 18 bytes")
-        self.secret = s
         self.name = name or "Secret"
         self.issuer = issuer
-        # Validate the Base32 encoding and decoded key length before use.
-        self.byte_secret()
+        self._set_secret(s)
 
-    def __setattr__(self, name: str, value: object) -> None:
-        super().__setattr__(name, value)
-        if name == "secret":
-            self._warn_on_next_decode = True
+    def _set_secret(self, secret: str) -> None:
+        self.secret = secret
+        length_bits = len(self.byte_secret()) * 8
+        if length_bits < 128:
+            logger.warning("Loaded a %d-bit OTP secret. Use a secret of at least 128 bits.", length_bits)
 
     def generate_otp(self, input: int) -> str:
         """
@@ -75,12 +73,8 @@ class OTP:
         if missing_padding != 0:
             secret += "=" * (8 - missing_padding)
         decoded = base64.b32decode(secret, casefold=True)
-        length_bits = len(decoded) * 8
-        if length_bits < self.min_secret_length_bits:
+        if len(decoded) * 8 < self.min_secret_length_bits:
             raise ValueError(f"Secrets must be at least {self.min_secret_length_bits} bits after decoding")
-        if length_bits < 128 and self._warn_on_next_decode:
-            self._warn_on_next_decode = False
-            logger.warning("Loaded a %d-bit OTP secret. Use a secret of at least 128 bits.", length_bits)
         return decoded
 
     @staticmethod

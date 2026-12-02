@@ -66,13 +66,13 @@ Time-based OTPs
 
     import pyotp
 
-    totp = pyotp.TOTP('base32secret32323232323232')
+    totp = pyotp.TOTP('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ')
     totp.now()  # Current OTP; changes with the clock.
 
     # A fixed Unix timestamp makes these example outputs reproducible.
-    totp.at(1234567890) # => '763850'
-    totp.verify('763850', for_time=1234567890) # => True
-    totp.verify('763850', for_time=1234567920) # => False
+    totp.at(1234567890) # => '005924'
+    totp.verify('005924', for_time=1234567890) # => True
+    totp.verify('005924', for_time=1234567920) # => False
 
 Preventing replay attacks
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -125,14 +125,14 @@ Counter-based OTPs
 
     import pyotp
     
-    hotp = pyotp.HOTP('base32secret32323232323232')
-    hotp.at(0) # => '995369'
-    hotp.at(1) # => '511453'
-    hotp.at(1401) # => '666948'
+    hotp = pyotp.HOTP('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ')
+    hotp.at(0) # => '755224'
+    hotp.at(1) # => '287082'
+    hotp.at(1401) # => '210900'
 
     # OTP verified with a counter
-    hotp.verify('666948', counter=1401) # => True
-    hotp.verify('666948', counter=1402) # => False
+    hotp.verify('210900', counter=1401) # => True
+    hotp.verify('210900', counter=1402) # => False
 
 Generating a Secret Key
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -199,9 +199,9 @@ Adjusting the minimum seed length
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 By default, PyOTP accepts seeds of at least 80 bits (10 bytes) after Base32 decoding and raises ``ValueError`` for
-shorter seeds. PyOTP logs a warning each time it loads an accepted seed shorter than 128 bits (16 bytes). This
-happens when constructing an OTP, importing a provisioning URI with ``pyotp.parse_uri()``, or first decoding a
-replacement seed. For new credentials, ``pyotp.random_base32()`` generates a 160-bit seed by default.
+shorter seeds. PyOTP logs a warning when constructing an OTP with an accepted seed shorter than 128 bits
+(16 bytes), including when importing a provisioning URI with ``pyotp.parse_uri()``. For new credentials,
+``pyotp.random_base32()`` generates a 160-bit seed by default.
 
 `RFC 4226, section 4 <https://www.rfc-editor.org/rfc/rfc4226#section-4>`_ requires a minimum seed length of 128 bits
 and recommends 160 bits. `NIST SP 800-63B-4, section 3.1.4.1
