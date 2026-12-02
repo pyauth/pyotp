@@ -157,13 +157,13 @@ the ability to generate provisioning URIs for use with the QR Code scanner built
 
 .. code:: python
 
-    pyotp.totp.TOTP('JBSWY3DPEHPK3PXPJBSWY3DP').provisioning_uri(name='alice@google.com', issuer_name='Secure App')
+    pyotp.totp.TOTP('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP').provisioning_uri(name='alice@google.com', issuer_name='Secure App')
 
-    >>> 'otpauth://totp/Secure%20App:alice%40google.com?secret=JBSWY3DPEHPK3PXPJBSWY3DP&issuer=Secure%20App'
+    >>> 'otpauth://totp/Secure%20App:alice%40google.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Secure%20App'
 
-    pyotp.hotp.HOTP('JBSWY3DPEHPK3PXPJBSWY3DP').provisioning_uri(name="alice@google.com", issuer_name="Secure App", initial_count=0)
+    pyotp.hotp.HOTP('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP').provisioning_uri(name="alice@google.com", issuer_name="Secure App", initial_count=0)
 
-    >>> 'otpauth://hotp/Secure%20App:alice%40google.com?secret=JBSWY3DPEHPK3PXPJBSWY3DP&issuer=Secure%20App&counter=0'
+    >>> 'otpauth://hotp/Secure%20App:alice%40google.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Secure%20App&counter=0'
 
 This URL can then be rendered as a QR Code (for example, using https://github.com/soldair/node-qrcode) which can then be
 scanned and added to the users list of OTP credentials.
@@ -172,11 +172,11 @@ Parsing these URLs is also supported:
 
 .. code:: python
 
-    pyotp.parse_uri('otpauth://totp/Secure%20App:alice%40google.com?secret=JBSWY3DPEHPK3PXPJBSWY3DP&issuer=Secure%20App')
+    pyotp.parse_uri('otpauth://totp/Secure%20App:alice%40google.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Secure%20App')
 
     >>> <pyotp.totp.TOTP object at 0xFFFFFFFF>
 
-    pyotp.parse_uri('otpauth://hotp/Secure%20App:alice%40google.com?secret=JBSWY3DPEHPK3PXPJBSWY3DP&issuer=Secure%20App&counter=0')
+    pyotp.parse_uri('otpauth://hotp/Secure%20App:alice%40google.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Secure%20App&counter=0')
 
     >>> <pyotp.hotp.HOTP object at 0xFFFFFFFF>
 
@@ -185,25 +185,29 @@ Working example
 
 Scan the following barcode with your phone's OTP app (e.g. Google Authenticator):
 
-.. image:: https://quickchart.io/qr?size=250&text=otpauth%3A%2F%2Ftotp%2Falice%40google.com%3Fsecret%3DJBSWY3DPEHPK3PXPJBSWY3DP
+.. image:: https://quickchart.io/qr?size=250&text=otpauth%3A%2F%2Ftotp%2Falice%40google.com%3Fsecret%3DJBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
 
 Now run the following and compare the output:
 
 .. code:: python
 
     import pyotp
-    totp = pyotp.TOTP("JBSWY3DPEHPK3PXPJBSWY3DP")
+    totp = pyotp.TOTP("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP")
     print("Current OTP:", totp.now())
 
 Adjusting the minimum seed length
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+By default, PyOTP accepts seeds of at least 80 bits (10 bytes) after Base32 decoding and raises ``ValueError`` for
+shorter seeds. PyOTP logs a warning each time it loads an accepted seed shorter than 128 bits (16 bytes). This
+happens when constructing an OTP, importing a provisioning URI with ``pyotp.parse_uri()``, or first decoding a
+replacement seed. For new credentials, ``pyotp.random_base32()`` generates a 160-bit seed by default.
+
 `RFC 4226, section 4 <https://www.rfc-editor.org/rfc/rfc4226#section-4>`_ requires a minimum seed length of 128 bits
 and recommends 160 bits. `NIST SP 800-63B-4, section 3.1.4.1
 <https://pages.nist.gov/800-63-4/sp800-63b/authenticators/#sf-otp>`_ requires the secret key and its algorithm to
-provide at least 112 bits of security strength. By default, PyOTP checks that secret inputs are at least 112 bits
-long after Base32 decoding. To specify a different minimum seed length, subclass ``pyotp.TOTP`` or ``pyotp.HOTP``
-and adjust the ``min_secret_length_bits`` class variable inherited from ``pyotp.OTP``:
+provide at least 112 bits of security strength. To require a 128-bit seed, set ``min_secret_length_bits`` on a
+subclass of ``pyotp.TOTP`` or ``pyotp.HOTP``.
 
 .. code:: python
 
