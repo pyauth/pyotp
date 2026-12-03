@@ -3,10 +3,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
-import logging
+import warnings
 from typing import Any, ClassVar
 
-logger = logging.getLogger(__name__)
+from .exceptions import InsecureSecretWarning
 
 
 class OTP:
@@ -14,7 +14,7 @@ class OTP:
     Base class for OTP handlers.
 
     The Base32 secret and its decoded length are validated at construction.
-    Constructing an OTP with a secret shorter than 128 bits logs a warning.
+    Constructing an OTP with a secret shorter than 128 bits emits an InsecureSecretWarning.
     Subclasses can override ``min_secret_length_bits`` to adjust the minimum decoded secret length.
     """
 
@@ -43,7 +43,11 @@ class OTP:
         self.secret = secret
         length_bits = len(self.byte_secret()) * 8
         if length_bits < 128:
-            logger.warning("Loaded a %d-bit OTP secret. Use a secret of at least 128 bits.", length_bits)
+            warnings.warn(
+                f"Loaded a {length_bits}-bit OTP secret. Use a secret of at least 128 bits.",
+                InsecureSecretWarning,
+                stacklevel=4,
+            )
 
     def generate_otp(self, input: int) -> str:
         """
