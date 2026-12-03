@@ -1,3 +1,8 @@
+Changes for v2.12.4 (2026-12-02)
+================================
+
+-  Emit InsecureSecretWarning for short OTP secrets (#213)
+
 Changes for v2.12.3 (2026-12-02)
 ================================
 
