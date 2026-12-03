@@ -199,13 +199,9 @@ Adjusting the minimum seed length
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 By default, PyOTP accepts seeds of at least 80 bits (10 bytes) after Base32 decoding and raises ``ValueError`` for
-shorter seeds. Constructing an OTP with an accepted seed shorter than 128 bits (16 bytes) emits
-``pyotp.InsecureSecretWarning``, a subclass of ``UserWarning``. This also applies when importing a provisioning
-URI with ``pyotp.parse_uri()``. For new credentials, ``pyotp.random_base32()`` generates a 160-bit seed by default.
-
-Python's default warning filter suppresses repeated warnings with the same message and category from the same
-source line. To display every short-seed warning, import ``warnings`` and call
-``warnings.simplefilter("always", pyotp.InsecureSecretWarning)``.
+shorter seeds. PyOTP logs a warning when constructing an OTP with an accepted seed shorter than 128 bits
+(16 bytes), including when importing a provisioning URI with ``pyotp.parse_uri()``. For new credentials,
+``pyotp.random_base32()`` generates a 160-bit seed by default.
 
 `RFC 4226, section 4 <https://www.rfc-editor.org/rfc/rfc4226#section-4>`_ requires a minimum seed length of 128 bits
 and recommends 160 bits. `NIST SP 800-63B-4, section 3.1.4.1
