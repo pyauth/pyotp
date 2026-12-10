@@ -54,9 +54,9 @@ def build_uri(
 
     url_args: dict[str, None | int | str] = {"secret": secret}
 
-    label = quote(name)
+    label = quote(name, safe="")
     if issuer is not None:
-        label = quote(issuer) + ":" + label
+        label = quote(issuer, safe="") + ":" + label
         url_args["issuer"] = issuer
 
     if is_initial_count_present:

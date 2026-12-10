@@ -233,6 +233,18 @@ class HOTPExampleValuesFromTheRFC(unittest.TestCase):
         self.assertFalse(hotp.verify("520489", counter=10))
         self.assertFalse(hotp.verify("５２０４８９", counter=10))
 
+    def test_provisioning_uri_encodes_slashes_in_label(self):
+        totp = pyotp.TOTP(
+            "JBSWY3DPEHPK3PXPAIRBLD4SJ5KEQ3PK2XDHJPZ",
+            name="bob/example",
+            issuer="ACME/Inc",
+        )
+
+        url = urlparse(totp.provisioning_uri())
+        self.assertEqual(url.path, "/ACME%2FInc:bob%2Fexample")
+        self.assertEqual(dict(parse_qsl(url.query))["issuer"], "ACME/Inc")
+        self.assertEqual(totp.provisioning_uri(), pyotp.parse_uri(totp.provisioning_uri()).provisioning_uri())
+
     def test_verify_counter_is_keyword_only(self):
         hotp = pyotp.HOTP("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
         with self.assertRaises(TypeError):
