@@ -1,3 +1,8 @@
+Changes for v2.12.5 (2026-12-10)
+================================
+
+-  Encode slashes in the provisioning URI label (#215)
+
 Changes for v2.12.4 (2026-12-02)
 ================================
 
