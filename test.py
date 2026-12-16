@@ -865,6 +865,18 @@ class GetTimeCodeTest(unittest.TestCase):
         totp = pyotp.TOTP("ABCDEFGHABCDEFGHABCDEFGH")
         with self.assertRaisesRegex(ValueError, "valid_window cannot be negative"):
             totp.verify_and_get_timecode("823229", for_time=200, valid_window=-1)
+        with self.assertRaisesRegex(ValueError, "valid_window cannot be negative"):
+            totp.verify("823229", for_time=200, valid_window=-1)
+
+    def test_valid_window_crossing_epoch(self):
+        totp = pyotp.TOTP("ABCDEFGHABCDEFGHABCDEFGH")
+        self.assertTrue(totp.verify(totp.at(0), for_time=0, valid_window=1))
+        self.assertTrue(totp.verify(totp.at(30), for_time=0, valid_window=1))
+        self.assertFalse(totp.verify("invalid", for_time=0, valid_window=1))
+        self.assertEqual(totp.verify_and_get_timecode(totp.at(0), for_time=0, valid_window=1), 0)
+        self.assertEqual(totp.verify_and_get_timecode(totp.at(30), for_time=0, valid_window=1), 1)
+        with self.assertRaises(pyotp.OTPVerificationError):
+            totp.verify_and_get_timecode("invalid", for_time=0, valid_window=1)
 
 
 class DigestFunctionTest(unittest.TestCase):
