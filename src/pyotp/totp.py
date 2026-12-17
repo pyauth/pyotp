@@ -95,15 +95,18 @@ class TOTP(OTP):
         :param for_time: Unix timestamp (int or float) or datetime to check OTP at (defaults to now)
         :param valid_window: extends the validity to this many counter ticks before and after the current one
         :returns: True if verification succeeded, False otherwise
-        :raises ValueError: if for_time is before the Unix epoch or after year 9999 in UTC
+        :raises ValueError: if valid_window is negative or for_time is before the Unix epoch or after year 9999 in UTC
         """
         if for_time is None:
             for_time = time.time()
 
+        if valid_window < 0:
+            raise ValueError("valid_window cannot be negative")
+
         timecode = self.timecode(for_time)
 
         if valid_window:
-            for i in range(-valid_window, valid_window + 1):
+            for i in range(max(-valid_window, -timecode), valid_window + 1):
                 if utils.strings_equal(str(otp), str(self.generate_otp(timecode + i))):
                     return True
             return False
@@ -145,7 +148,7 @@ class TOTP(OTP):
             raise ValueError("valid_window cannot be negative")
 
         timecode = self.timecode(for_time)
-        for i in range(-valid_window, valid_window + 1):
+        for i in range(max(-valid_window, -timecode), valid_window + 1):
             if utils.strings_equal(str(otp), str(self.generate_otp(timecode + i))):
                 return timecode + i
         raise OTPVerificationError("OTP verification failed")
