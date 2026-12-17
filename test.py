@@ -719,6 +719,18 @@ class SteamTOTP(unittest.TestCase):
         self.assertEqual(steam.at(60), "R3WQY")
         self.assertEqual(steam.at(90), "JG3T3")
 
+    def test_interval(self):
+        steam = pyotp.contrib.Steam("BASE32SECRET32323232323232", interval=60)
+        self.assertEqual(steam.interval, 60)
+        self.assertEqual(steam.at(0), steam.at(59))
+        self.assertNotEqual(steam.at(59), steam.at(60))
+        # A period parameter in a Steam URI is still ignored: Steam codes
+        # always use a 30-second period.
+        parsed = pyotp.parse_uri(
+            "otpauth://totp/Example?secret=BASE32SECRET32323232323232&encoder=steam&period=60"
+        )
+        self.assertEqual(parsed.interval, 30)
+
     def test_verify(self):
         steam = pyotp.contrib.Steam("BASE32SECRET32323232323232")
         with patch("pyotp.totp.time.time", return_value=1662883100):
