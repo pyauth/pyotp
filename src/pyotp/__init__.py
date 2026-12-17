@@ -120,6 +120,13 @@ def parse_uri(uri: str, *, hotp_factory: Callable[..., HOTP] = HOTP, totp_factor
 
     # Create objects
     if encoder == "steam":
+        # Steam codes always use a 30-second period and a fixed code length,
+        # so period/digits parameters in the URI are ignored (the period is
+        # still range-checked, as for TOTP URIs).
+        interval = otp_data.pop("interval", None)
+        if interval is not None and not 0 < interval <= 120:
+            raise ValueError("interval must be positive and at most 120 seconds")
+        otp_data.pop("digits", None)
         return contrib.Steam(secret, **otp_data)
     if parsed_uri.netloc == "totp":
         return totp_factory(secret, **otp_data)
