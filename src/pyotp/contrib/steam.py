@@ -25,11 +25,7 @@ class Steam(TOTP):
         See `NIST SP 800-63B-4 section 3.1.4.1
         <https://pages.nist.gov/800-63-4/sp800-63b.html>`_.
         """
-        # NIST SP 800-63B-4 section 3.1.4.1 requires a new nonce at least every two minutes.
-        if not 0 < interval <= 120:
-            raise ValueError("interval must be positive and at most 120 seconds")
-        self.interval = interval
-        super().__init__(s=s, digits=10, digest=hashlib.sha1, name=name, issuer=issuer)
+        super().__init__(s=s, digits=10, digest=hashlib.sha1, name=name, issuer=issuer, interval=interval)
 
     def generate_otp(self, input: int) -> str:
         """
