@@ -917,6 +917,14 @@ class ParseUriTest(unittest.TestCase):
         self.assertEqual(otp.byte_secret(), b"123456789")
         self.assertEqual((otp.issuer, otp.name, otp.initial_count), ("Issuer", "Name", 7))
 
+    def test_hotp_counter_out_of_range(self):
+        base = "otpauth://hotp/Example?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&counter="
+        for counter in ("-1", str(2**64)):
+            with self.subTest(counter=counter):
+                with self.assertRaises(ValueError):
+                    pyotp.parse_uri(base + counter)
+        self.assertEqual(pyotp.parse_uri(base + "0").initial_count, 0)
+
     def test_totp_factory_can_override_minimum_secret_length(self):
         class LegacyTOTP(pyotp.TOTP):
             min_secret_length_bits: ClassVar[int] = 72

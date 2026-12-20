@@ -124,6 +124,8 @@ def parse_uri(uri: str, *, hotp_factory: Callable[..., HOTP] = HOTP, totp_factor
     if parsed_uri.netloc == "totp":
         return totp_factory(secret, **otp_data)
     elif parsed_uri.netloc == "hotp":
+        if not 0 <= otp_data.get("initial_count", 0) < 2**64:
+            raise ValueError("HOTP counter must be an unsigned 64-bit integer")
         return hotp_factory(secret, **otp_data)
 
     raise ValueError("Not a supported OTP type")
