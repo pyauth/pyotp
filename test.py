@@ -829,6 +829,13 @@ class ValidWindowTest(unittest.TestCase):
         self.assertTrue(totp.verify("797869", for_time=200, valid_window=1))
         self.assertFalse(totp.verify("449527", for_time=200, valid_window=1))
 
+    def test_negative_window(self):
+        for otp_type in (pyotp.TOTP, pyotp.contrib.Steam):
+            totp = otp_type("ABCDEFGHABCDEFGHABCDEFGH")
+            with self.subTest(otp_type=otp_type):
+                with self.assertRaisesRegex(ValueError, "valid_window cannot be negative"):
+                    totp.verify(totp.at(200), for_time=200, valid_window=-1)
+
 
 class GetTimeCodeTest(unittest.TestCase):
     def test_timecode(self):
