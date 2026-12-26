@@ -112,8 +112,8 @@ def parse_uri(uri: str, *, hotp_factory: Callable[..., HOTP] = HOTP, totp_factor
         elif key == "counter":
             otp_data["initial_count"] = int(value)
 
-    if encoder != "steam" and digits is not None and digits not in [6, 7, 8]:
-        raise ValueError("Digits may only be 6, 7, or 8")
+    if encoder != "steam" and digits is not None and not 6 <= digits <= 10:
+        raise ValueError("Digits may only be 6, 7, 8, 9, or 10")
 
     if not secret:
         raise ValueError("No secret found in URI")
