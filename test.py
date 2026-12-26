@@ -989,7 +989,7 @@ class ParseUriTest(unittest.TestCase):
 
         with self.assertRaises(ValueError) as cm:
             pyotp.parse_uri("otpauth://totp?digits=-1")
-        self.assertEqual("Digits may only be 6, 7, or 8", str(cm.exception))
+        self.assertEqual("Digits may only be 6, 7, 8, 9, or 10", str(cm.exception))
 
         with self.assertRaises(ValueError) as cm:
             pyotp.parse_uri("otpauth://totp/SomeIssuer:?issuer=AnotherIssuer")
@@ -998,6 +998,21 @@ class ParseUriTest(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             pyotp.parse_uri("otpauth://totp?algorithm=aes")
         self.assertEqual("Invalid value for algorithm, must be SHA1, SHA256 or SHA512", str(cm.exception))
+
+    def test_parse_uri_digits_round_trip(self):
+        # The constructors accept digits from 6 to 10 and provisioning_uri()
+        # emits the value, so parse_uri() must accept the full range for the
+        # generated URI to round-trip.
+        seed = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+        for digits in range(6, 11):
+            for otp in (
+                pyotp.TOTP(seed, digits=digits, name="alice", issuer="Example"),
+                pyotp.HOTP(seed, digits=digits, name="alice", issuer="Example"),
+            ):
+                with self.subTest(otp_type=type(otp).__name__, digits=digits):
+                    parsed = pyotp.parse_uri(otp.provisioning_uri())
+                    self.assertEqual(parsed.digits, digits)
+                    self.assertEqual(parsed.generate_otp(0), otp.generate_otp(0))
 
     def test_parse_steam(self):
         otp = pyotp.parse_uri("otpauth://totp/Steam:?secret=JBSWY3DPEHPK3PXPJBSWY3DP&encoder=steam")
