@@ -102,13 +102,14 @@ class TOTP(OTP):
 
         timecode = self.timecode(for_time)
 
-        if valid_window:
-            for i in range(-valid_window, valid_window + 1):
-                if utils.strings_equal(str(otp), str(self.generate_otp(timecode + i))):
-                    return True
-            return False
-
-        return utils.strings_equal(str(otp), str(self.generate_otp(timecode)))
+        for i in range(-valid_window, valid_window + 1):
+            # Timecodes before the Unix epoch have no OTP; skip them instead
+            # of letting generate_otp() raise for a negative counter.
+            if timecode + i < 0:
+                continue
+            if utils.strings_equal(str(otp), str(self.generate_otp(timecode + i))):
+                return True
+        return False
 
     def verify_and_get_timecode(
         self, otp: str, *, for_time: int | float | datetime.datetime | None = None, valid_window: int = 0
@@ -146,6 +147,8 @@ class TOTP(OTP):
 
         timecode = self.timecode(for_time)
         for i in range(-valid_window, valid_window + 1):
+            if timecode + i < 0:
+                continue
             if utils.strings_equal(str(otp), str(self.generate_otp(timecode + i))):
                 return timecode + i
         raise OTPVerificationError("OTP verification failed")
