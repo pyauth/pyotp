@@ -829,6 +829,17 @@ class ValidWindowTest(unittest.TestCase):
         self.assertTrue(totp.verify("797869", for_time=200, valid_window=1))
         self.assertFalse(totp.verify("449527", for_time=200, valid_window=1))
 
+    def test_valid_window_at_epoch(self):
+        # A window reaching before the Unix epoch must not try to generate
+        # an OTP for a negative timecode.
+        totp = pyotp.TOTP("ABCDEFGHABCDEFGHABCDEFGH")
+        code = totp.at(0)
+        self.assertTrue(totp.verify(code, for_time=0, valid_window=1))
+        self.assertFalse(totp.verify("000000", for_time=0, valid_window=1))
+        self.assertEqual(totp.verify_and_get_timecode(code, for_time=0, valid_window=1), 0)
+        with self.assertRaises(pyotp.OTPVerificationError):
+            totp.verify_and_get_timecode("000000", for_time=0, valid_window=1)
+
 
 class GetTimeCodeTest(unittest.TestCase):
     def test_timecode(self):
