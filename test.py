@@ -9,7 +9,7 @@ import time
 import unittest
 import warnings
 from typing import ClassVar
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.parse import parse_qsl, urlencode, urlparse
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
@@ -221,10 +221,28 @@ class HOTPExampleValuesFromTheRFC(unittest.TestCase):
         self.assertEqual(hotp.at(8), "399871")
         self.assertEqual(hotp.at(9), "520489")
 
-    def test_invalid_input(self):
-        hotp = pyotp.HOTP("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
+    def test_invalid_counters(self):
+        secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+        hotp = pyotp.HOTP(secret, initial_count=1)
+        for counter in (-1, 2**64, True, 1.0):
+            with self.subTest(counter=counter):
+                with self.assertRaises(ValueError):
+                    pyotp.HOTP(secret, initial_count=counter)
+                with self.assertRaises(ValueError):
+                    hotp.at(counter)
+                with self.assertRaises(ValueError):
+                    hotp.generate_otp(counter)
+                with self.assertRaises(ValueError):
+                    hotp.provisioning_uri(initial_count=counter)
+                with self.assertRaises(ValueError):
+                    hotp.provisioning_uri(counter=str(counter))
+
+    def test_maximum_counter(self):
+        hotp = pyotp.HOTP("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", initial_count=2**64 - 1)
+        self.assertEqual(hotp.at(0), "094451")
+        self.assertEqual(pyotp.parse_uri(hotp.provisioning_uri()).initial_count, 2**64 - 1)
         with self.assertRaises(ValueError):
-            hotp.at(-1)
+            hotp.at(1)
 
     def test_verify_otp_reuse(self):
         hotp = pyotp.HOTP("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
@@ -819,6 +837,9 @@ class CounterOffsetTest(unittest.TestCase):
         totp = pyotp.TOTP("ABCDEFGHABCDEFGHABCDEFGH")
         self.assertEqual(totp.at(200), "823229")
         self.assertEqual(totp.at(200, counter_offset=1), "797869")
+        self.assertEqual(totp.at(30, counter_offset=-1), totp.at(0))
+        with self.assertRaises(ValueError):
+            totp.at(30, counter_offset=2**64 - 1)
 
 
 class ValidWindowTest(unittest.TestCase):
@@ -919,10 +940,14 @@ class ParseUriTest(unittest.TestCase):
 
     def test_hotp_counter_out_of_range(self):
         base = "otpauth://hotp/Example?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&counter="
+        factory = Mock()
         for counter in ("-1", str(2**64)):
             with self.subTest(counter=counter):
                 with self.assertRaises(ValueError):
                     pyotp.parse_uri(base + counter)
+                with self.assertRaises(ValueError):
+                    pyotp.parse_uri(base + counter, hotp_factory=factory)
+        factory.assert_not_called()
         self.assertEqual(pyotp.parse_uri(base + "0").initial_count, 0)
 
     def test_totp_factory_can_override_minimum_secret_length(self):

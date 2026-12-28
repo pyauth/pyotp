@@ -7,6 +7,12 @@ from urllib.parse import quote, urlencode, urlparse
 _MAX_COMPARISON_LENGTH = 1024
 
 
+def _validate_counter(counter: int) -> int:
+    if type(counter) is int and 0 <= counter < 2**64:
+        return counter
+    raise ValueError("HOTP counter must be an unsigned 64-bit integer")
+
+
 def build_uri(
     secret: str,
     name: str,
@@ -41,15 +47,12 @@ def build_uri(
     :param kwargs: other query string parameters to include in the URI
     :returns: provisioning uri
     """
-    # initial_count may be 0 as a valid param
-    is_initial_count_present = initial_count is not None
-
     # Handling values different from defaults
     is_algorithm_set = algorithm is not None and algorithm != "sha1"
     is_digits_set = digits is not None and digits != 6
     is_period_set = period is not None and period != 30
 
-    otp_type = "hotp" if is_initial_count_present else "totp"
+    otp_type = "hotp" if initial_count is not None else "totp"
     base_uri = "otpauth://{0}/{1}?{2}"
 
     url_args: dict[str, None | int | str] = {"secret": secret}
@@ -59,8 +62,8 @@ def build_uri(
         label = quote(issuer, safe="") + ":" + label
         url_args["issuer"] = issuer
 
-    if is_initial_count_present:
-        url_args["counter"] = initial_count
+    if initial_count is not None:
+        url_args["counter"] = _validate_counter(initial_count)
     if is_algorithm_set:
         url_args["algorithm"] = algorithm.upper()  # type: ignore
     if is_digits_set:
@@ -70,6 +73,8 @@ def build_uri(
     for k, v in kwargs.items():
         if not isinstance(v, str):
             raise TypeError("All otpauth uri parameters must be strings")
+        if k == "counter" and initial_count is not None:
+            _validate_counter(int(v))
         if k == "image":
             image_uri = urlparse(v)
             if image_uri.scheme != "https" or not image_uri.netloc or not image_uri.path:

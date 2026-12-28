@@ -35,7 +35,7 @@ class HOTP(OTP):
         elif digest in [hashlib.md5, hashlib.shake_128]:
             raise ValueError("selected digest function must generate digest size greater than or equals to 18 bytes")
 
-        self.initial_count = initial_count
+        self.initial_count = utils._validate_counter(initial_count)
         super().__init__(s=s, digits=digits, digest=digest, name=name, issuer=issuer)
 
     def at(self, count: int) -> str:
@@ -45,7 +45,7 @@ class HOTP(OTP):
         :param count: the OTP HMAC counter
         :returns: OTP
         """
-        return self.generate_otp(self.initial_count + count)
+        return self.generate_otp(self.initial_count + utils._validate_counter(count))
 
     def verify(self, otp: str, *, counter: int) -> bool:
         """
