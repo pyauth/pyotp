@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import operator
 import unicodedata
 from hmac import compare_digest
 from urllib.parse import quote, urlencode, urlparse
@@ -9,14 +8,9 @@ _MAX_COMPARISON_LENGTH = 1024
 
 
 def _validate_counter(counter: int) -> int:
-    message = "HOTP counter must be an unsigned 64-bit integer"
-    try:
-        value = operator.index(counter)
-    except TypeError:
-        raise ValueError(message) from None
-    if isinstance(counter, bool) or not 0 <= value < 2**64:
-        raise ValueError(message)
-    return value
+    if not isinstance(counter, int) or isinstance(counter, bool) or not 0 <= counter < 2**64:
+        raise ValueError("HOTP counter must be an unsigned 64-bit integer")
+    return counter
 
 
 def build_uri(

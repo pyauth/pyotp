@@ -244,14 +244,6 @@ class HOTPExampleValuesFromTheRFC(unittest.TestCase):
         with self.assertRaises(ValueError):
             hotp.at(1)
 
-    def test_integer_like_counter(self):
-        class Counter:
-            def __index__(self):
-                return 1
-
-        hotp = pyotp.HOTP("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", initial_count=Counter())
-        self.assertEqual(hotp.at(Counter()), "359152")
-
     def test_verify_otp_reuse(self):
         hotp = pyotp.HOTP("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
         self.assertTrue(hotp.verify("520489", counter=9))
