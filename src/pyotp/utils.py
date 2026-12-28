@@ -8,9 +8,9 @@ _MAX_COMPARISON_LENGTH = 1024
 
 
 def _validate_counter(counter: int) -> int:
-    if not isinstance(counter, int) or isinstance(counter, bool) or not 0 <= counter < 2**64:
-        raise ValueError("HOTP counter must be an unsigned 64-bit integer")
-    return counter
+    if type(counter) is int and 0 <= counter < 2**64:
+        return counter
+    raise ValueError("HOTP counter must be an unsigned 64-bit integer")
 
 
 def build_uri(
