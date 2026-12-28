@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import operator
 import warnings
 from typing import Any, ClassVar
 
@@ -54,8 +55,14 @@ class OTP:
         :param input: the HMAC counter value to use as the OTP input.
             Usually either the counter, or the computed integer based on the Unix timestamp
         """
-        if input < 0:
-            raise ValueError("input must be positive integer")
+        if isinstance(input, bool):
+            raise ValueError("input must be an unsigned 64-bit integer")
+        try:
+            input = operator.index(input)
+        except TypeError:
+            raise ValueError("input must be an unsigned 64-bit integer") from None
+        if not 0 <= input < 2**64:
+            raise ValueError("input must be an unsigned 64-bit integer")
         hasher = hmac.new(self.byte_secret(), self.int_to_bytestring(input), self.digest)
         if hasher.digest_size < 18:
             raise ValueError("digest size is lower than 18 bytes, which will trigger error on otp generation")

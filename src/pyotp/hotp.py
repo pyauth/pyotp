@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import operator
 from typing import Any
 
 from . import utils
@@ -35,6 +36,14 @@ class HOTP(OTP):
         elif digest in [hashlib.md5, hashlib.shake_128]:
             raise ValueError("selected digest function must generate digest size greater than or equals to 18 bytes")
 
+        if isinstance(initial_count, bool):
+            raise ValueError("initial_count must be an unsigned 64-bit integer")
+        try:
+            initial_count = operator.index(initial_count)
+        except TypeError:
+            raise ValueError("initial_count must be an unsigned 64-bit integer") from None
+        if not 0 <= initial_count < 2**64:
+            raise ValueError("initial_count must be an unsigned 64-bit integer")
         self.initial_count = initial_count
         super().__init__(s=s, digits=digits, digest=digest, name=name, issuer=issuer)
 
@@ -45,6 +54,14 @@ class HOTP(OTP):
         :param count: the OTP HMAC counter
         :returns: OTP
         """
+        if isinstance(count, bool):
+            raise ValueError("count must be a non-negative integer")
+        try:
+            count = operator.index(count)
+        except TypeError:
+            raise ValueError("count must be a non-negative integer") from None
+        if count < 0:
+            raise ValueError("count must be a non-negative integer")
         return self.generate_otp(self.initial_count + count)
 
     def verify(self, otp: str, *, counter: int) -> bool:

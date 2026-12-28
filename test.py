@@ -226,6 +226,23 @@ class HOTPExampleValuesFromTheRFC(unittest.TestCase):
         with self.assertRaises(ValueError):
             hotp.at(-1)
 
+    def test_counter_out_of_range(self):
+        secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+        for initial_count in (-1, 2**64, 1.5, True):
+            with self.subTest(initial_count=initial_count):
+                with self.assertRaises(ValueError):
+                    pyotp.HOTP(secret, initial_count=initial_count)
+
+        hotp = pyotp.HOTP(secret, initial_count=10)
+        with self.assertRaises(ValueError):
+            hotp.at(-1)
+        with self.assertRaises(ValueError):
+            hotp.at(2**64 - 10)
+        with self.assertRaises(ValueError):
+            hotp.generate_otp(2**64)
+        # The largest valid counter still generates a code.
+        self.assertEqual(len(pyotp.HOTP(secret, initial_count=2**64 - 1).at(0)), 6)
+
     def test_verify_otp_reuse(self):
         hotp = pyotp.HOTP("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
         self.assertTrue(hotp.verify("520489", counter=9))
