@@ -9,7 +9,6 @@ _MAX_COMPARISON_LENGTH = 1024
 
 
 def _validate_counter(counter: int) -> int:
-    """Normalize an HOTP counter to an unsigned 64-bit integer (RFC 4226, section 5.1)."""
     message = "HOTP counter must be an unsigned 64-bit integer"
     try:
         value = operator.index(counter)

@@ -24,7 +24,7 @@ class HOTP(OTP):
     ) -> None:
         """
         :param s: secret in base32 format
-        :param initial_count: starting unsigned 64-bit HMAC counter, defaults to 0
+        :param initial_count: starting HMAC counter value, defaults to 0
         :param digits: number of digits in the OTP, from 6 to 10
         :param digest: digest function to use in the HMAC (expected to be SHA1)
         :param name: account name
@@ -42,9 +42,8 @@ class HOTP(OTP):
         """
         Generates the OTP for the given count.
 
-        :param count: nonnegative number of steps from the initial counter
+        :param count: the OTP HMAC counter
         :returns: OTP
-        :raises ValueError: if count or the resulting counter is outside the unsigned 64-bit range
         """
         return self.generate_otp(self.initial_count + utils._validate_counter(count))
 
@@ -53,7 +52,7 @@ class HOTP(OTP):
         Verifies the OTP passed in against the current counter OTP.
 
         :param otp: the OTP to check against
-        :param counter: nonnegative number of steps from the initial counter
+        :param counter: the OTP HMAC counter
         """
         return utils.strings_equal(str(otp), str(self.at(counter)))
 
@@ -74,7 +73,7 @@ class HOTP(OTP):
             https://github.com/google/google-authenticator/wiki/Key-Uri-Format
 
         :param name: name of the user account
-        :param initial_count: override the starting unsigned 64-bit HMAC counter
+        :param initial_count: starting HMAC counter value, defaults to 0
         :param issuer_name: the name of the OTP issuer; this will be the
             organization title of the OTP entry in Authenticator
         :returns: provisioning URI
