@@ -24,7 +24,7 @@ class HOTP(OTP):
     ) -> None:
         """
         :param s: secret in base32 format
-        :param initial_count: starting HMAC counter value, defaults to 0
+        :param initial_count: starting unsigned 64-bit HMAC counter, defaults to 0
         :param digits: number of digits in the OTP, from 6 to 10
         :param digest: digest function to use in the HMAC (expected to be SHA1)
         :param name: account name
@@ -35,24 +35,25 @@ class HOTP(OTP):
         elif digest in [hashlib.md5, hashlib.shake_128]:
             raise ValueError("selected digest function must generate digest size greater than or equals to 18 bytes")
 
-        self.initial_count = initial_count
+        self.initial_count = utils._validate_counter(initial_count)
         super().__init__(s=s, digits=digits, digest=digest, name=name, issuer=issuer)
 
     def at(self, count: int) -> str:
         """
         Generates the OTP for the given count.
 
-        :param count: the OTP HMAC counter
+        :param count: nonnegative number of steps from the initial counter
         :returns: OTP
+        :raises ValueError: if count or the resulting counter is outside the unsigned 64-bit range
         """
-        return self.generate_otp(self.initial_count + count)
+        return self.generate_otp(self.initial_count + utils._validate_counter(count))
 
     def verify(self, otp: str, *, counter: int) -> bool:
         """
         Verifies the OTP passed in against the current counter OTP.
 
         :param otp: the OTP to check against
-        :param counter: the OTP HMAC counter
+        :param counter: nonnegative number of steps from the initial counter
         """
         return utils.strings_equal(str(otp), str(self.at(counter)))
 
@@ -73,7 +74,7 @@ class HOTP(OTP):
             https://github.com/google/google-authenticator/wiki/Key-Uri-Format
 
         :param name: name of the user account
-        :param initial_count: starting HMAC counter value, defaults to 0
+        :param initial_count: override the starting unsigned 64-bit HMAC counter
         :param issuer_name: the name of the OTP issuer; this will be the
             organization title of the OTP entry in Authenticator
         :returns: provisioning URI

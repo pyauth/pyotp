@@ -7,7 +7,7 @@ from re import split
 from typing import Any
 from urllib.parse import parse_qsl, unquote, urlparse
 
-from . import contrib
+from . import contrib, utils
 from .compat import random
 from .exceptions import InsecureSecretWarning, OTPVerificationError, PyOTPError
 from .hotp import HOTP
@@ -124,8 +124,8 @@ def parse_uri(uri: str, *, hotp_factory: Callable[..., HOTP] = HOTP, totp_factor
     if parsed_uri.netloc == "totp":
         return totp_factory(secret, **otp_data)
     elif parsed_uri.netloc == "hotp":
-        if not 0 <= otp_data.get("initial_count", 0) < 2**64:
-            raise ValueError("HOTP counter must be an unsigned 64-bit integer")
+        # Validate before handing the counter to a custom factory.
+        utils._validate_counter(otp_data.get("initial_count", 0))
         return hotp_factory(secret, **otp_data)
 
     raise ValueError("Not a supported OTP type")
