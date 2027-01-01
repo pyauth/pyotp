@@ -1007,6 +1007,26 @@ class ParseUriTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "interval must be positive"):
                         pyotp.parse_uri(f"otpauth://totp/?{query}")
 
+    def test_parameters_for_wrong_otp_type(self):
+        seed = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+        cases = [
+            (f"otpauth://hotp/?secret={seed}&period=60", "period parameter is only valid for TOTP"),
+            (f"otpauth://totp/?secret={seed}&counter=5", "counter parameter is only valid for HOTP"),
+            (
+                f"otpauth://totp/?secret={seed}&encoder=steam&algorithm=SHA256",
+                "algorithm parameter is not supported for Steam",
+            ),
+            (
+                f"otpauth://totp/?secret={seed}&encoder=steam&counter=5",
+                "counter parameter is only valid for HOTP",
+            ),
+            (f"otpauth://totp/?secret={seed}&encoder=unknown", "Invalid value for encoder"),
+        ]
+        for uri, message in cases:
+            with self.subTest(uri=uri):
+                with self.assertRaisesRegex(ValueError, message):
+                    pyotp.parse_uri(uri)
+
     def test_invalids(self):
         with self.assertRaises(ValueError) as cm:
             pyotp.parse_uri("http://hello.com")

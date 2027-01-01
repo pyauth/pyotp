@@ -112,8 +112,24 @@ def parse_uri(uri: str, *, hotp_factory: Callable[..., HOTP] = HOTP, totp_factor
         elif key == "counter":
             otp_data["initial_count"] = int(value)
 
+    if encoder not in (None, "steam"):
+        raise ValueError("Invalid value for encoder, must be steam")
+
     if encoder != "steam" and digits is not None and digits not in [6, 7, 8]:
         raise ValueError("Digits may only be 6, 7, or 8")
+
+    # Reject parameters that do not apply to the OTP type instead of
+    # leaking a TypeError from the constructor. Custom factories may
+    # accept these parameters, so only guard the default constructors.
+    if encoder == "steam":
+        if "digest" in otp_data:
+            raise ValueError("algorithm parameter is not supported for Steam OTP URIs")
+        if "initial_count" in otp_data:
+            raise ValueError("counter parameter is only valid for HOTP URIs")
+    elif parsed_uri.netloc == "totp" and totp_factory is TOTP and "initial_count" in otp_data:
+        raise ValueError("counter parameter is only valid for HOTP URIs")
+    elif parsed_uri.netloc == "hotp" and hotp_factory is HOTP and "interval" in otp_data:
+        raise ValueError("period parameter is only valid for TOTP URIs")
 
     if not secret:
         raise ValueError("No secret found in URI")
